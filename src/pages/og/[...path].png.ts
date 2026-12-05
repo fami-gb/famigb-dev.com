@@ -33,15 +33,14 @@ function card({ label, title, titleSize, titleWeight, meta, file }: Card): Node 
   const mono = (size: number, extra = {}) => ({ fontFamily: MONO, fontSize: size, letterSpacing: size * 0.14, ...extra });
   return h(
     {
-      width: 1200, height: 630, flexDirection: 'column', background: C.ground, color: C.ink, fontFamily: SANS,
+      width: 630, height: 630, flexDirection: 'column', background: C.ground, color: C.ink, fontFamily: SANS,
       backgroundImage: 'radial-gradient(circle, #B9B39A 1.5px, transparent 1.5px)', backgroundSize: '24px 24px',
     },
     h(
-      { flexDirection: 'column', flexGrow: 1, padding: '48px 64px 40px' },
+      { flexDirection: 'column', flexGrow: 1, padding: '48px 40px 40px' },
       h(
         { justifyContent: 'space-between', alignItems: 'flex-end' },
         h({ fontSize: 44, fontWeight: 300, letterSpacing: 13, lineHeight: 1 }, 'FAMI-GB'),
-        h(mono(16), 'SYSTEM // 2424013.xyz ── ONLINE'),
       ),
       h({ height: 6, borderTop: `2px solid ${C.ink}`, borderBottom: `2px solid ${C.ink}`, marginTop: 18 }),
       h({ marginTop: 44, alignSelf: 'flex-start', background: C.ink, color: C.ground, padding: '8px 18px', ...mono(20) }, label),
@@ -80,9 +79,9 @@ export async function getStaticPaths() {
       props: {
         label: `ARCHIVE // LOG-${String(posts.length - n).padStart(4, '0')}`,
         title: p.data.title,
-        titleSize: p.data.title.length > 20 ? 52 : 60,
+        titleSize: p.data.title.length > 20 ? 44 : 56,
         titleWeight: 400,
-        meta: [`RECORDED ${fmt(p.data.date)}`, ...p.data.tags],
+        meta: [`RECORDED ${fmt(p.data.date)}`],
         file: `archive/${p.id}.md`,
       } satisfies Card,
     })),
@@ -91,8 +90,8 @@ export async function getStaticPaths() {
 
 export async function GET({ props }: { props: Card }) {
   const node = card(props);
-  const text = JSON.stringify(props) + 'FAMI-GBSYSTEM//2424013.xyz──ONLINENORMALTop';
-  const svg = await satori(node as never, { width: 1200, height: 630, fonts: await loadFonts(text) });
+  const text = JSON.stringify(props) + 'FAMI-GBNORMALTop';
+  const svg = await satori(node as never, { width: 630, height: 630, fonts: await loadFonts(text) });
   const png = new Resvg(svg).render().asPng();
   return new Response(png, { headers: { 'Content-Type': 'image/png' } });
 }
