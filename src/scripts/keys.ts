@@ -9,13 +9,14 @@ export function initKeys() {
   let cur = -1;
   const select = (n: number, scroll = true) => {
     items[cur]?.classList.remove('is-sel');
-    cur = (n + items.length) % items.length;
+    cur = cur < 0 ? 0 : (n + items.length) % items.length;
     const el = items[cur];
     el.classList.add('is-sel');
     if (scroll) el.scrollIntoView({ block: 'nearest' });
     if (desc && el.dataset.desc !== undefined) desc.textContent = el.dataset.desc || 'NO DATA ── 概要未登録';
   };
-  if (items.length) select(0, false);
+  // タッチ端末では選ぶ操作がないので、最初から選択状態にはしない
+  if (items.length && matchMedia('(hover: hover)').matches) select(0, false);
   items.forEach((el, n) => el.addEventListener('mouseenter', () => select(n, false)));
 
   const echo = (s: string) => ($('#echo')!.textContent = s);
@@ -27,7 +28,7 @@ export function initKeys() {
     switch (e.key) {
       case 'j': nav ? select(cur + 1) : scrollBy({ top: 120 }); break;
       case 'k': nav ? select(cur - 1) : scrollBy({ top: -120 }); break;
-      case 'l': if (nav) items[cur].click(); break;
+      case 'l': if (nav && cur >= 0) items[cur].click(); break;
       case 'h': if (document.body.dataset.back) location.href = document.body.dataset.back; break;
       case 'g': scrollTo({ top: 0 }); break;
       case 'G': scrollTo({ top: document.documentElement.scrollHeight }); break;
