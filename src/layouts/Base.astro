@@ -89,15 +89,18 @@ const tabs = [
       <div class="tab-rule" aria-hidden="true"></div>
       <!-- 狭い画面用のメニュー。ハンバーガーから開く -->
       <div id="menu" popover aria-label="メニュー">
-        <nav aria-label="メイン" class="menu-main">
-          <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 0 15 6H11V10H5V6H1Z" /></svg></span>
-          <div class="menu-head"><span>{siteName}</span><span>記録端末</span></div>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 0 15 6H11V10H5V6H1Z" /></svg></span>
+        <div class="menu-head"><span>{siteName}</span><span>記録端末</span></div>
+        <nav aria-label="メイン" class="menu-nav">
           {tabs.map((t) => <a href={t.href} aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>)}
         </nav>
-        <div class="menu-sub">
-          <button type="button" data-search><span aria-hidden="true">◂</span>SEARCH<span aria-hidden="true">▸</span></button>
-          <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 10 15 4H11V0H5V4H1Z" /></svg></span>
-        </div>
+        <!-- ページへの移動ではなく操作なので、区切りの下に枠線のボタンとして置く -->
+        <div class="menu-sep" aria-hidden="true">COMMAND</div>
+        <button type="button" class="menu-search" data-search>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 1A5.5 5.5 0 0 1 10.9 9.8L15 13.9 13.9 15 9.8 10.9A5.5 5.5 0 1 1 6.5 1ZM6.5 3A3.5 3.5 0 1 0 6.5 10A3.5 3.5 0 1 0 6.5 3Z" fill-rule="evenodd" /></svg>
+          SEARCH
+        </button>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 10 15 4H11V0H5V4H1Z" /></svg></span>
       </div>
     </header>
 

@@ -139,24 +139,31 @@ a:hover { color: var(--ink-deep); }
   body:has(#menu:popover-open) .menu-btn span::after { transform: translateY(-6px) rotate(-45deg); }
 
   #menu:popover-open {
-    display: flex; flex-direction: column; gap: 12px;
+    display: flex; flex-direction: column;
     inset: auto 16px auto auto; top: var(--menu-top, 72px); width: min(240px, calc(100% - 32px));
-    margin: 0; padding: 0; border: 0; background: transparent; overflow: visible;
+    margin: 0; padding: 12px 0; border: 0; background: rgb(74 71 64 / 0.94); color: var(--ground); overflow: visible;
     font-family: var(--mono); letter-spacing: 0.16em; text-align: center;
   }
   #menu::backdrop { background: rgb(43 41 35 / 0.35); }
-  #menu .arrow { display: block; }
   #menu .arrow svg { display: block; width: 16px; height: 10px; margin: 0 auto; fill: currentColor; }
-  .menu-main { display: flex; flex-direction: column; padding: 12px 0 0; background: rgb(74 71 64 / 0.94); color: var(--ground); }
   .menu-head { display: flex; flex-direction: column; gap: 4px; margin: 10px 12px 0; padding-bottom: 12px; border-bottom: 1px solid var(--ground); font-size: 12px; }
   .menu-head span + span { font-family: var(--sans); letter-spacing: 0.1em; }
-  .menu-main a { display: flex; align-items: center; justify-content: center; min-height: 52px; color: var(--ground); text-decoration: none; font-size: 15px; font-weight: 500; }
-  .menu-main a:hover, .menu-main a:focus-visible { background: rgb(243 238 220 / 0.12); }
-  .menu-main a[aria-current='page'] { background: #e2ddc6; color: var(--ink); }
-  .menu-main a:focus-visible { outline-offset: -4px; }
-  .menu-sub { display: flex; flex-direction: column; padding-bottom: 8px; background: rgb(201 195 170 / 0.92); color: var(--ink); }
-  .menu-sub button { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; font-weight: 500; letter-spacing: inherit; cursor: pointer; }
-  .menu-sub button:hover { background: rgb(74 71 64 / 0.08); }
+  .menu-nav { display: flex; flex-direction: column; }
+  .menu-nav a { display: flex; align-items: center; justify-content: center; min-height: 52px; color: var(--ground); text-decoration: none; font-size: 15px; font-weight: 500; }
+  .menu-nav a:hover, .menu-nav a:focus-visible { background: rgb(243 238 220 / 0.12); }
+  .menu-nav a[aria-current='page'] { background: #e2ddc6; color: var(--ink); }
+  .menu-nav a:focus-visible { outline-offset: -4px; }
+  /* 移動先と操作を分ける区切り。点線の間に小さな見出しを置く */
+  .menu-sep { display: flex; align-items: center; gap: 8px; margin: 10px 12px 8px; font-size: 10px; letter-spacing: 0.24em; opacity: 0.75; }
+  .menu-sep::before, .menu-sep::after { content: ''; flex: 1; border-top: 1px dashed currentColor; }
+  /* 操作のボタン。移動先の項目と違って枠線で囲み、虫眼鏡を付ける */
+  .menu-search {
+    display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin: 0 12px 12px;
+    border: 1px solid var(--ground); background: none; color: var(--ground);
+    font: inherit; font-size: 13px; letter-spacing: inherit; cursor: pointer;
+  }
+  .menu-search svg { width: 14px; height: 14px; fill: currentColor; }
+  .menu-search:hover, .menu-search:focus-visible { background: var(--ground); color: var(--ink); }
 }
 
 /* タブの下の目盛りと三点の模様 */
