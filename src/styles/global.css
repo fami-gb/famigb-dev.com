@@ -101,7 +101,7 @@ a:hover { color: var(--ink-deep); }
 .tabs .tab { padding: 0 14px 0 10px; white-space: nowrap; }
 .tabs .tab::before { display: none; }
 .tabs .ico { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; background: var(--ink); color: var(--tab); }
-.tabs .ico svg { width: 14px; height: 14px; fill: currentColor; }
+.tabs .ico svg { width: 16px; height: 16px; fill: currentColor; }
 .tabs .tab[aria-current='page'] { box-shadow: none; }
 .tabs .tab[aria-current='page'] .ico { background: var(--ground); color: var(--ink); }
 /* 選択中のタブの上下に引く細い線 */

@@ -32,11 +32,11 @@ const fullTitle = title ? `${title} - ${siteName}` : `${siteName} // 記録端�
 const url = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 
-// アイコンは 16×16 の viewBox で描く。currentColor で塗るので選択中の反転にも追従する
+// アイコンは 16×16 の viewBox で描く(ARCHIVE はトレイに入るデータ、UNITS は下向きの剣)。currentColor で塗るので選択中の反転にも追従する
 const tabs = [
   { key: 'home', label: 'HOME', href: '/', icon: 'M8 2 14 7.5V14H10V10H6V14H2V7.5Z' },
-  { key: 'archive', label: 'ARCHIVE', href: '/blog/', icon: 'M3 2H13V14H3ZM5 5V6H11V5ZM5 8V9H11V8ZM5 11V12H9V11Z' },
-  { key: 'units', label: 'UNITS', href: '/works/', icon: 'M2 2H7V7H2ZM9 2H14V7H9ZM2 9H7V14H2ZM9 9H14V14H9Z' },
+  { key: 'archive', label: 'ARCHIVE', href: '/blog/', icon: 'M3 2 8 7 13 2V5.5L8 10.5 3 5.5ZM2 9.5H4V12H12V9.5H14V14H2Z' },
+  { key: 'units', label: 'UNITS', href: '/works/', icon: 'M8 0 9.5 1.5 8 3 6.5 1.5ZM7.3 3H8.7V4.5H7.3ZM4 4.5H12V6H4ZM6.8 6H9.2V12.5L8 16 6.8 12.5Z' },
 ];
 ---
 
