@@ -194,6 +194,8 @@ main { flex-grow: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 56
 /* ── footer ── */
 .hints { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 22px; padding: 12px 32px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
 .hints span { display: flex; align-items: center; gap: 6px; }
+/* タッチ端末ではキー操作が使えないので、フッターのキーのヒントは出さない */
+@media (hover: none) { footer > .hints { display: none; } }
 kbd { font-family: var(--mono); border: 1px solid var(--ink); padding: 1px 6px; font-size: 12px; }
 .statusline { display: flex; flex-wrap: wrap; background: var(--ink); color: var(--ground); font-family: var(--mono); font-size: 13px; }
 .statusline > span { padding: 6px 14px; }
