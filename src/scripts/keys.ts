@@ -21,7 +21,7 @@ export function initKeys() {
   const echo = (s: string) => ($('#echo')!.textContent = s);
 
   addEventListener('keydown', (e) => {
-    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || dialog.open || $('#lightbox[open]')) return;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || dialog.open || $('#lightbox[open]') || menu.matches(':popover-open')) return;
     if ((e.target as HTMLElement).closest('input, textarea, select')) return;
     const nav = items.length > 0;
     switch (e.key) {
@@ -99,6 +99,21 @@ export function initKeys() {
     links[sel].classList.add('is-sel');
     links[sel].scrollIntoView({ block: 'nearest' });
   };
+
+  // ── 狭い画面のメニュー: ハンバーガーの真下に出し、開いたら今いるページの項目にフォーカスを置く
+  const menu = $('#menu')!;
+  const menuBtn = $('.menu-btn')!;
+  menu.addEventListener('beforetoggle', (e) => {
+    if ((e as ToggleEvent).newState !== 'open') return;
+    menu.style.setProperty('--menu-top', `${Math.max(8, menuBtn.getBoundingClientRect().bottom + 8)}px`);
+  });
+  menu.addEventListener('toggle', (e) => {
+    if ((e as ToggleEvent).newState === 'open') (menu.querySelector<HTMLElement>('[aria-current="page"]') ?? menu.querySelector('a'))?.focus();
+  });
+  menu.querySelector('[data-search]')!.addEventListener('click', () => {
+    menu.hidePopover();
+    openSearch();
+  });
 
   input.addEventListener('input', render);
   input.addEventListener('keydown', (e) => {

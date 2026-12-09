@@ -1,0 +1,47 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  works: CollectionEntry<'works'>[];
+  /** UNIT-NN の通し番号を数える元(並び順の基準となる全件)。省略時は works */
+  all?: CollectionEntry<'works'>[];
+}
+
+const { works, all = works } = Astro.props;
+const no = (w: CollectionEntry<'works'>) => String(all.indexOf(w) + 1).padStart(2, '0');
+---
+
+<div class="units">
+  {
+    works.map((w) => (
+      <a href={`/works/${w.id}/`} class="unit-card panel brk" data-nav>
+        <div class="panel-head">
+          <span>UNIT-{no(w)}</span>
+          <span>{w.data.date.getFullYear()}</span>
+        </div>
+        {w.data.image ? <img src={w.data.image} alt="" loading="lazy" /> : <div class="shot hatch">NO IMAGE</div>}
+        <div class="body">
+          <span class="name">{w.data.title}</span>
+          <span>{w.data.description}</span>
+          <span class="chips">{w.data.stack.map((s) => <span class="chip">{s}</span>)}</span>
+        </div>
+      </a>
+    ))
+  }
+  <div class="unit-card empty">
+    <span>NO SIGNAL</span>
+    <span style="font-family:var(--sans);letter-spacing:0.1em">{all.length ? '次のユニットを開発中' : 'データ未登録'}</span>
+  </div>
+</div>
+
+<style>
+  .units { display: flex; flex-wrap: wrap; gap: 24px; }
+  .unit-card { flex: 1 1 300px; min-width: 0; max-width: 540px; text-decoration: none; display: flex; flex-direction: column; }
+  .unit-card:hover, .unit-card.is-sel { box-shadow: 5px 5px 0 var(--shadow); }
+  .unit-card.is-sel .panel-head { background: var(--alert); }
+  .unit-card img, .unit-card .shot { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; border-bottom: 1px solid var(--ink); }
+  .unit-card .shot { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; }
+  .unit-card .body { padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.8; }
+  .unit-card .name { font-size: 18px; font-weight: 500; }
+  .unit-card.empty { min-height: 240px; border: 1px dashed var(--ink); align-items: center; justify-content: center; gap: 8px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; }
+</style>

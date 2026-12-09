@@ -9,7 +9,7 @@ interface Props {
   file: string;
   /** コマンド行に出す Vim 風のファイル情報(例: 93L, 4321B)。省略時は [RO] */
   stat?: string;
-  active?: 'home' | 'archive' | 'units' | 'profile';
+  active?: 'home' | 'archive' | 'units';
   /** h キーの戻り先 */
   back?: string;
   type?: 'website' | 'article';
@@ -36,8 +36,7 @@ const imageUrl = new URL(image, Astro.site);
 const tabs = [
   { key: 'home', label: 'HOME', href: '/', icon: 'M8 2 14 7.5V14H10V10H6V14H2V7.5Z' },
   { key: 'archive', label: 'ARCHIVE', href: '/blog/', icon: 'M3 2H13V14H3ZM5 5V6H11V5ZM5 8V9H11V8ZM5 11V12H9V11Z' },
-  { key: 'units', label: 'UNITS', href: '/#units', icon: 'M2 2H7V7H2ZM9 2H14V7H9ZM2 9H7V14H2ZM9 9H14V14H9Z' },
-  { key: 'profile', label: 'PROFILE', href: '/#profile', icon: 'M8 2A3 3 0 1 1 8 8A3 3 0 1 1 8 2ZM2 14C2 10.5 4.5 9 8 9S14 10.5 14 14Z' },
+  { key: 'units', label: 'UNITS', href: '/works/', icon: 'M2 2H7V7H2ZM9 2H14V7H9ZM2 9H7V14H2ZM9 9H14V14H9Z' },
 ];
 ---
 
@@ -74,6 +73,7 @@ const tabs = [
       <div class="top">
         <a href="/" class="logo">FAMI-GB</a>
         <span class="sys">SYSTEM // 2424013.xyz ── ONLINE</span>
+        <button type="button" class="menu-btn" popovertarget="menu" aria-label="メニュー"><span></span></button>
       </div>
       <div class="double-rule"></div>
       <nav aria-label="メイン" class="tabs">
@@ -87,6 +87,18 @@ const tabs = [
         }
       </nav>
       <div class="tab-rule" aria-hidden="true"></div>
+      <!-- 狭い画面用のメニュー。ハンバーガーから開く -->
+      <div id="menu" popover aria-label="メニュー">
+        <nav aria-label="メイン" class="menu-main">
+          <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 0 15 6H11V10H5V6H1Z" /></svg></span>
+          <div class="menu-head"><span>{siteName}</span><span>記録端末</span></div>
+          {tabs.map((t) => <a href={t.href} aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>)}
+        </nav>
+        <div class="menu-sub">
+          <button type="button" data-search><span aria-hidden="true">◂</span>SEARCH<span aria-hidden="true">▸</span></button>
+          <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 10 15 4H11V0H5V4H1Z" /></svg></span>
+        </div>
+      </div>
     </header>
 
     <main>
