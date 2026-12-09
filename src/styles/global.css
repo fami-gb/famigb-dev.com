@@ -142,7 +142,9 @@ mark { background: var(--alert); color: var(--on-alert); padding: 0 2px; }
 .prose h3::before { content: ''; flex-shrink: 0; width: 8px; height: 8px; border: 1px solid var(--ink); }
 .prose :not(pre) > code { font-family: var(--mono); font-size: 0.9em; background: var(--tab); padding: 1px 6px; }
 .prose a[href^='http']:not(.link-card):not([href^='https://2424013.xyz'])::after { content: '↗' / '(外部リンク)'; }
-.prose img.zoomable { cursor: zoom-in; }
+.prose img.zoomable { cursor: zoom-in; transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.prose img.zoomable:hover { transform: scale(1.015); box-shadow: 0 0 0 3px var(--ground), 0 0 0 4px var(--alert); filter: brightness(1.06); }
+@media (prefers-reduced-motion: reduce) { .prose img.zoomable { transition: none; } .prose img.zoomable:hover { transform: none; } }
 #lightbox { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100%; height: 100%; }
 #lightbox::backdrop { background: rgb(43 41 35 / 0.85); }
 #lightbox img { position: absolute; inset: 0; margin: auto; max-width: 94vw; max-height: 94vh; border: 1px solid var(--ink); background: var(--ground); cursor: zoom-out; }
