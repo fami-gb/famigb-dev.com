@@ -32,11 +32,12 @@ const fullTitle = title ? `${title} - ${siteName}` : `${siteName} // 記録端�
 const url = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 
+// アイコンは 16×16 の viewBox で描く。currentColor で塗るので選択中の反転にも追従する
 const tabs = [
-  { key: 'home', label: 'HOME', href: '/' },
-  { key: 'archive', label: 'ARCHIVE', href: '/blog/' },
-  { key: 'units', label: 'UNITS', href: '/#units' },
-  { key: 'profile', label: 'PROFILE', href: '/#profile' },
+  { key: 'home', label: 'HOME', href: '/', icon: 'M8 2 14 7.5V14H10V10H6V14H2V7.5Z' },
+  { key: 'archive', label: 'ARCHIVE', href: '/blog/', icon: 'M3 2H13V14H3ZM5 5V6H11V5ZM5 8V9H11V8ZM5 11V12H9V11Z' },
+  { key: 'units', label: 'UNITS', href: '/#units', icon: 'M2 2H7V7H2ZM9 2H14V7H9ZM2 9H7V14H2ZM9 9H14V14H9Z' },
+  { key: 'profile', label: 'PROFILE', href: '/#profile', icon: 'M8 2A3 3 0 1 1 8 8A3 3 0 1 1 8 2ZM2 14C2 10.5 4.5 9 8 9S14 10.5 14 14Z' },
 ];
 ---
 
@@ -76,8 +77,16 @@ const tabs = [
       </div>
       <div class="double-rule"></div>
       <nav aria-label="メイン" class="tabs">
-        {tabs.map((t) => <a href={t.href} class="tab" aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>)}
+        {
+          tabs.map((t) => (
+            <a href={t.href} class="tab" aria-current={t.key === active ? 'page' : undefined}>
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d={t.icon} fill-rule="evenodd" /></svg></span>
+              {t.label}
+            </a>
+          ))
+        }
       </nav>
+      <div class="tab-rule" aria-hidden="true"></div>
     </header>
 
     <main>

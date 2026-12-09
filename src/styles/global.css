@@ -9,6 +9,8 @@
   --alert: #8e3a2a;
   --on-alert: #f3eedc;
   --code-bg: #34322b;
+  /* 選択中のものの左に出るポインター。mask で使い、色は background で決める */
+  --pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 14'%3E%3Cpath fill-rule='evenodd' d='M0 7 7 1 14 7 7 13ZM4 7 7 4.5 10 7 7 9.5ZM14 6H19V8H14Z'/%3E%3Ccircle cx='23' cy='4' r='1.6'/%3E%3Ccircle cx='23' cy='10' r='1.6'/%3E%3C/svg%3E");
   --mono: 'IBM Plex Mono', monospace;
   --sans: 'Zen Kaku Gothic New', sans-serif;
 }
@@ -42,7 +44,6 @@ a:hover { color: var(--ink-deep); }
 .logo { font-size: 40px; font-weight: 300; letter-spacing: 0.3em; text-decoration: none; line-height: 1; }
 .sys { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; }
 .double-rule { height: 3px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.tabs { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 8px; font-family: var(--mono); font-size: 14px; letter-spacing: 0.16em; }
 
 /* ── selectable things: tab / item ── */
 .tab, .item {
@@ -60,6 +61,60 @@ a:hover { color: var(--ink-deep); }
 .item { flex-wrap: wrap; min-height: 52px; padding-block: 8px; }
 .item .title { flex: 1 1 320px; font-size: 17px; font-weight: 500; }
 .item .meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; }
+
+/* ── pointer ── */
+/* .list の項目と上部タブで共通。右端が対象の左端から 8px 離れる位置に、横にゆらゆら出す */
+.tabs .tab, .list .item { position: relative; }
+.tabs .tab::after, .list .item::after {
+  content: ''; position: absolute; top: 50%; right: calc(100% + 8px);
+  width: 26px; height: 14px; translate: 0 -50%;
+  background: var(--ink); -webkit-mask: var(--pointer) center / contain no-repeat; mask: var(--pointer) center / contain no-repeat;
+  opacity: 0; pointer-events: none; animation: bob 0.9s ease-in-out infinite alternate;
+}
+@keyframes bob { from { transform: translateX(-5px); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .tabs .tab::after, .list .item::after { animation: none; } }
+.list .item.is-sel::after { opacity: 1; }
+/* 狭い画面では左に置く余白がなく、j/k で選ぶこともないので項目のポインターは出さない */
+@media (max-width: 640px) { .list .item::after { display: none; } }
+
+/* ── tabs ── */
+/* 左のガター(padding-left)と列の間(column-gap)はポインターの置き場 */
+.tabs {
+  position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 230px));
+  gap: 14px 40px; padding: 6px 0 6px 48px;
+  font-family: var(--mono); font-size: 14px; letter-spacing: 0.16em;
+}
+.tabs::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 8px; background: linear-gradient(to right, var(--tab) 0 5px, transparent 5px 7px, var(--ink) 7px 8px); }
+.tabs .tab { padding: 0 14px 0 10px; white-space: nowrap; }
+.tabs .tab::before { display: none; }
+.tabs .ico { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; background: var(--ink); color: var(--tab); }
+.tabs .ico svg { width: 14px; height: 14px; fill: currentColor; }
+.tabs .tab[aria-current='page'] { box-shadow: none; }
+.tabs .tab[aria-current='page'] .ico { background: var(--ground); color: var(--ink); }
+/* 選択中のタブの上下に引く細い線 */
+.tabs .tab[aria-current='page']::before { display: block; position: absolute; inset: -5px 0; width: auto; height: auto; background: none; border-block: 1px solid var(--ink); }
+.tabs .tab[aria-current='page']::after { opacity: 1; }
+/* マウスやキーボードで別のタブを指している間は、ポインターもそちらに移す */
+@media (hover: hover) {
+  .tabs:hover .tab::after { opacity: 0; }
+  .tabs .tab:hover::after { opacity: 1; }
+}
+.tabs:has(.tab:focus-visible) .tab::after { opacity: 0; }
+.tabs .tab:focus-visible::after { opacity: 1; }
+@media (max-width: 860px) {
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 38px; padding-left: 42px; }
+}
+@media (max-width: 400px) {
+  .tabs { font-size: 12px; letter-spacing: 0.08em; }
+  .tabs .tab { gap: 8px; padding: 0 8px; }
+}
+
+/* タブの下の目盛りと三点の模様 */
+.tab-rule {
+  height: 22px; margin-top: -4px; background: var(--ink);
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 22'%3E%3Cpath d='M0 0H84V1H0ZM0 0H10V4H0Z'/%3E%3Ccircle cx='38' cy='12' r='1.5'/%3E%3Ccircle cx='46' cy='12' r='1.5'/%3E%3Ccircle cx='42' cy='18' r='1.5'/%3E%3C/svg%3E");
+  -webkit-mask: var(--tile) 0 0 / 84px 22px repeat-x; mask: var(--tile) 0 0 / 84px 22px repeat-x;
+}
 
 /* ── panels ── */
 .panel { border: 1px solid var(--ink); background: var(--panel); }
@@ -106,7 +161,8 @@ kbd { font-family: var(--mono); border: 1px solid var(--ink); padding: 1px 6px; 
 #search .field span { padding: 0 8px 0 2px; }
 #search input::-webkit-search-cancel-button { display: none; }
 #search input { flex-grow: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; color: var(--ink); font: inherit; outline: none; }
-#search .list { padding: 10px 16px 18px; max-height: 50vh; overflow-y: auto; }
+#search .list { padding: 10px 16px 18px 48px; max-height: 50vh; overflow-y: auto; }
+@media (max-width: 640px) { #search .list { padding-left: 16px; } }
 #search .empty { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; padding: 12px; border: 1px dashed var(--ink); }
 #search .hints { border-top: 1px solid var(--ink); padding: 10px 16px; }
 mark { background: var(--alert); color: var(--on-alert); padding: 0 2px; }
