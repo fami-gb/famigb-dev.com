@@ -262,11 +262,23 @@ mark { background: var(--alert); color: var(--on-alert); padding: 0 2px; }
 /* ── prose (markdown) ── */
 .prose { display: flex; flex-direction: column; gap: 22px; font-size: 16px; line-height: 2; }
 .prose > * { margin: 0; }
-.prose h2 { margin-top: 24px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 500; line-height: 1.6; scroll-margin-top: 24px; }
-.prose h2::before { content: ''; flex-shrink: 0; width: 12px; height: 12px; background: var(--ink); }
-.prose h3 { margin-top: 8px; display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 500; }
-.prose h3::before { content: ''; flex-shrink: 0; width: 8px; height: 8px; border: 1px solid var(--ink); }
-.prose :not(pre) > code { font-family: var(--mono); font-size: 0.9em; background: var(--tab); padding: 1px 6px; }
+.prose :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 24px; font-weight: 500; line-height: 1.6; }
+.prose h1 { margin-top: 32px; font-size: 30px; font-weight: 300; letter-spacing: 0.24em; text-transform: uppercase; text-shadow: 3px 3px 0 var(--shadow); }
+/* 見出し 2: 上下に線を引き、文字は少し内側から始める */
+.prose > h2 { margin-top: 32px; padding: 6px 24px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 22px; }
+.prose h3 { margin-top: 8px; display: flex; align-items: center; gap: 12px; font-size: 19px; }
+.prose h3::before { content: ''; flex-shrink: 0; width: 10px; height: 10px; background: var(--ink); }
+.prose h4 { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.prose h4::before { content: ''; flex-shrink: 0; width: 8px; height: 8px; border: 1px solid var(--ink); }
+.prose :is(h5, h6) { font-family: var(--mono); font-size: 13px; letter-spacing: 0.16em; }
+.prose :is(h5, h6)::before { content: '// '; }
+/* 見出しの直後は本文との間を少し詰める */
+.prose :is(h2, h3, h4, h5, h6) + * { margin-top: -6px; }
+.prose strong { font-weight: 700; color: var(--ink-deep); background: linear-gradient(transparent 62%, rgb(176 170 143 / 0.55) 62%); }
+.prose del { opacity: 0.6; }
+.prose a:not(.link-card) { text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.prose a:not(.link-card):hover { color: var(--alert); text-decoration-thickness: 2px; }
+.prose :not(pre) > code { font-family: var(--mono); font-size: 0.9em; background: var(--tab); border: 1px solid rgb(74 71 64 / 0.2); padding: 1px 6px; overflow-wrap: anywhere; }
 .prose a[href^='http']:not(.link-card):not([href^='https://2424013.xyz'])::after { content: '↗' / '(外部リンク)'; }
 .prose img.zoomable { cursor: zoom-in; transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
 .prose img.zoomable:hover { transform: scale(1.015); box-shadow: 0 0 0 3px var(--ground), 0 0 0 4px var(--alert); filter: brightness(1.06); }
@@ -275,7 +287,21 @@ mark { background: var(--alert); color: var(--on-alert); padding: 0 2px; }
 #lightbox::backdrop { background: rgb(43 41 35 / 0.85); }
 #lightbox img { position: absolute; inset: 0; margin: auto; max-width: 94vw; max-height: 94vh; border: 1px solid var(--ink); background: var(--ground); cursor: zoom-out; }
 .prose img, .prose video { max-width: 100%; height: auto; display: block; margin-inline: auto; border: 1px solid var(--ink); }
-.prose ul, .prose ol { padding-left: 1.5em; }
+.prose ul, .prose ol { padding-left: 1.6em; }
+.prose li + li, .prose li > :is(ul, ol) { margin-top: 6px; }
+.prose li > p { margin: 0; }
+/* 箇条書きの印は四角。入れ子は白抜き。行の高さが 2 なので 1 行目の中央 (1em) に合わせる */
+.prose ul > li { list-style: none; position: relative; }
+.prose ul > li::before { content: ''; position: absolute; left: -1.1em; top: calc(1em - 3px); width: 6px; height: 6px; background: var(--ink); }
+.prose ul ul > li::before { background: transparent; border: 1px solid var(--ink); }
+.prose ol { list-style: decimal-leading-zero; padding-left: 2.2em; }
+.prose ol ol { list-style: lower-alpha; padding-left: 1.6em; }
+.prose ol > li::marker { font-family: var(--mono); font-size: 0.85em; letter-spacing: 0.04em; }
+.prose ul > li.task-list-item::before { content: none; }
+.prose .contains-task-list { padding-left: 0.2em; }
+.prose .task-list-item input { appearance: none; margin: 0 8px 0 0; width: 14px; height: 14px; vertical-align: -2px; border: 1px solid var(--ink); background: var(--ground); }
+.prose .task-list-item input:checked { background: var(--ink); box-shadow: inset 0 0 0 2px var(--ground); }
+.prose .task-list-item:has(input:checked) { opacity: 0.75; }
 .prose blockquote { border-left: 3px solid var(--ink); background: var(--panel); padding: 14px 18px; font-size: 15px; line-height: 1.9; }
 .prose blockquote > * { margin: 0; }
 .prose blockquote > * + * { margin-top: 10px; }
@@ -284,10 +310,30 @@ mark { background: var(--alert); color: var(--on-alert); padding: 0 2px; }
 .prose .alert:is([data-alert='IMPORTANT'], [data-alert='WARNING'], [data-alert='CAUTION'])::before { background: var(--alert); color: var(--on-alert); }
 .prose .alert > * { margin: 0; padding: 14px 18px; font-size: 15px; line-height: 1.9; }
 .prose .alert > * + * { padding-top: 0; }
-.prose table { border-collapse: collapse; display: block; overflow-x: auto; }
+.prose table { border-collapse: collapse; display: block; overflow-x: auto; font-size: 15px; line-height: 1.7; }
 .prose th, .prose td { border: 1px solid var(--ink); padding: 8px 14px; text-align: left; }
-.prose th { background: var(--ink); color: var(--ground); font-weight: 500; }
-.prose hr { border: 0; height: 3px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.prose th { background: var(--ink); color: var(--ground); font-weight: 500; letter-spacing: 0.04em; }
+.prose td { background: var(--panel); }
+.prose tbody tr:nth-child(even) td { background: rgb(201 195 170 / 0.7); }
+.prose hr { margin-block: 12px; border: 0; height: 3px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.prose details { border: 1px solid var(--ink); background: var(--panel); }
+.prose summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; background: var(--tab); cursor: pointer; list-style: none; }
+.prose summary::-webkit-details-marker { display: none; }
+.prose summary::before { content: ''; flex-shrink: 0; width: 0; height: 0; border-block: 5px solid transparent; border-left: 7px solid currentColor; transition: rotate .15s; }
+.prose summary:hover { background: var(--tab-hover); }
+.prose details[open] > summary { background: var(--ink); color: var(--ground); }
+.prose details[open] > summary::before { rotate: 90deg; }
+.prose details > :not(summary) { margin: 0; padding: 14px 18px 0; }
+.prose details > :last-child { padding-bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { .prose summary::before { transition: none; } }
+/* 脚注 */
+.prose sup a { font-family: var(--mono); font-size: 0.8em; text-decoration: none; padding: 0 2px; }
+.prose sup a::before { content: '['; }
+.prose sup a::after { content: ']'; }
+.prose .footnotes { margin-top: 24px; border-top: 1px dashed var(--ink); padding-top: 14px; font-size: 14px; line-height: 1.8; }
+.prose .footnotes ol { margin: 0; }
+.prose .footnotes p { margin: 0; }
+.prose .data-footnote-backref { text-decoration: none; font-family: var(--mono); }
 .prose pre.mermaid { padding: 16px; overflow-x: auto; border: 1px solid var(--ink); background: var(--panel); color: var(--ink); font-family: var(--mono); font-size: 13px; text-align: center; }
 
 .code { margin: 0; border: 1px solid var(--ink); background: var(--code-bg); }

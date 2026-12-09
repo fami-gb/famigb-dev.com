@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 
 const { post, n, prev, next } = Astro.props;
 const { Content, headings } = await render(post);
-const toc = headings.filter((h) => h.depth === 2);
+const toc = headings.filter((h) => h.depth === 2 && h.slug !== 'footnote-label');
 const stat = `${post.body?.split('\n').length ?? 0}L, ${Buffer.byteLength(post.body ?? '')}B`;
 const logNo = String((await getPosts()).length - n).padStart(4, '0');
 ---
