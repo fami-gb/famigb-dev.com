@@ -15,8 +15,9 @@ export function initKeys() {
     if (scroll) el.scrollIntoView({ block: 'nearest' });
     if (desc && el.dataset.desc !== undefined) desc.textContent = el.dataset.desc || 'NO DATA ── 概要未登録';
   };
-  // タッチ端末では選ぶ操作がないので、最初から選択状態にはしない
-  if (items.length && matchMedia('(hover: hover)').matches) select(0, false);
+  // タッチ端末では選ぶ操作がないので、最初から選択状態にはしない(検索結果も同じ)
+  const canHover = matchMedia('(hover: hover)').matches;
+  if (items.length && canHover) select(0, false);
   items.forEach((el, n) => el.addEventListener('mouseenter', () => select(n, false)));
 
   const echo = (s: string) => ($('#echo')!.textContent = s);
@@ -71,7 +72,7 @@ export function initKeys() {
       ...results.map((r, n) => {
         const a = document.createElement('a');
         a.href = r.url;
-        a.className = 'item' + (n === sel ? ' is-sel' : '');
+        a.className = 'item' + (n === sel && canHover ? ' is-sel' : '');
         const title = document.createElement('span');
         title.className = 'title';
         const at = q ? r.title.toLowerCase().indexOf(q) : -1;
@@ -126,6 +127,7 @@ export function initKeys() {
     e.preventDefault();
   });
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
 
   // ── スクロール位置: ステータスラインの Top/Bot/NN%、目次の現在地、読了バー
   const pct = $('#pct')!;

@@ -219,6 +219,13 @@ kbd { font-family: var(--mono); border: 1px solid var(--ink); padding: 1px 6px; 
 @media (max-width: 640px) { #search .list { padding-left: 16px; } }
 #search .empty { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; padding: 12px; border: 1px dashed var(--ink); }
 #search .hints { border-top: 1px solid var(--ink); padding: 10px 16px; }
+.search-close { display: none; }
+/* タッチ端末: キー操作のヒントは使えないので隠し、閉じるボタンを出す */
+@media (hover: none) {
+  #search .hints > span { display: none; }
+  #search .hints { padding-block: 8px; }
+  #search .search-close { display: flex; border: 0; font-family: var(--mono); font-size: 13px; letter-spacing: 0.16em; cursor: pointer; }
+}
 mark { background: var(--alert); color: var(--on-alert); padding: 0 2px; }
 .is-sel mark { background: var(--ground); color: var(--ink); }
 
