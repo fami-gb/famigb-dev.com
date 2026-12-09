@@ -21,7 +21,7 @@ export function initKeys() {
   const echo = (s: string) => ($('#echo')!.textContent = s);
 
   addEventListener('keydown', (e) => {
-    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || dialog.open) return;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || dialog.open || $('#lightbox[open]')) return;
     if ((e.target as HTMLElement).closest('input, textarea, select')) return;
     const nav = items.length > 0;
     switch (e.key) {

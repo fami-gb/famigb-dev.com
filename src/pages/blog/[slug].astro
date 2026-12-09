@@ -56,9 +56,25 @@ const logNo = String((await getPosts()).length - n).padStart(4, '0');
     <span><kbd>h</kbd>一覧へ戻る</span>
     <span><kbd>/</kbd>検索</span>
   </Fragment>
+
+  <dialog id="lightbox" aria-label="画像拡大"><img alt="" /></dialog>
 </Base>
 
 <script>
+  // 本文の画像をクリックで拡大表示(リンク内の画像は除く)
+  const lightbox = document.querySelector<HTMLDialogElement>('#lightbox')!;
+  const big = lightbox.querySelector('img')!;
+  for (const img of document.querySelectorAll<HTMLImageElement>('.prose img')) {
+    if (img.closest('a')) continue;
+    img.classList.add('zoomable');
+    img.addEventListener('click', () => {
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      lightbox.showModal();
+    });
+  }
+  lightbox.addEventListener('click', () => lightbox.close());
+
   // ponytail: OGP 画像はリンク先から直接読むので、429 やリンク切れで読めないことがある。失敗したら画像を外し、下の縞模様のプレースホルダを見せる。常に出したいならビルド時に取得して同梱する
   for (const img of document.querySelectorAll<HTMLImageElement>('.link-card img')) {
     img.onerror = () => img.remove();
