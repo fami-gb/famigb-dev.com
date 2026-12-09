@@ -9,7 +9,7 @@ interface Props {
   file: string;
   /** コマンド行に出す Vim 風のファイル情報(例: 93L, 4321B)。省略時は [RO] */
   stat?: string;
-  active?: 'home' | 'archive' | 'units' | 'profile';
+  active?: 'home' | 'archive' | 'units';
   /** h キーの戻り先 */
   back?: string;
   type?: 'website' | 'article';
@@ -32,11 +32,11 @@ const fullTitle = title ? `${title} - ${siteName}` : `${siteName} // 記録端�
 const url = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
 
+// アイコンは 16×16 の viewBox で描く(ARCHIVE はトレイに入るデータ、UNITS は下向きの剣)。currentColor で塗るので選択中の反転にも追従する
 const tabs = [
-  { key: 'home', label: 'HOME', href: '/' },
-  { key: 'archive', label: 'ARCHIVE', href: '/blog/' },
-  { key: 'units', label: 'UNITS', href: '/#units' },
-  { key: 'profile', label: 'PROFILE', href: '/#profile' },
+  { key: 'home', label: 'HOME', href: '/', icon: 'M8 2 14 7.5V14H10V10H6V14H2V7.5Z' },
+  { key: 'archive', label: 'ARCHIVE', href: '/blog/', icon: 'M3 2 8 7 13 2V5.5L8 10.5 3 5.5ZM2 9.5H4V12H12V9.5H14V14H2Z' },
+  { key: 'units', label: 'UNITS', href: '/works/', icon: 'M8 0 9.5 1.5 8 3 6.5 1.5ZM7.3 3H8.7V4.5H7.3ZM4 4.5H12V6H4ZM6.8 6H9.2V12.5L8 16 6.8 12.5Z' },
 ];
 ---
 
@@ -73,11 +73,35 @@ const tabs = [
       <div class="top">
         <a href="/" class="logo">FAMI-GB</a>
         <span class="sys">SYSTEM // 2424013.xyz ── ONLINE</span>
+        <button type="button" class="menu-btn" popovertarget="menu" aria-label="メニュー"><span></span></button>
       </div>
       <div class="double-rule"></div>
       <nav aria-label="メイン" class="tabs">
-        {tabs.map((t) => <a href={t.href} class="tab" aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>)}
+        {
+          tabs.map((t) => (
+            <a href={t.href} class="tab" aria-current={t.key === active ? 'page' : undefined}>
+              <span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16"><path d={t.icon} fill-rule="evenodd" /></svg></span>
+              {t.label}
+            </a>
+          ))
+        }
       </nav>
+      <div class="tab-rule" aria-hidden="true"></div>
+      <!-- 狭い画面用のメニュー。ハンバーガーから開く -->
+      <div id="menu" popover aria-label="メニュー">
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 0 15 6H11V10H5V6H1Z" /></svg></span>
+        <div class="menu-head"><span>{siteName}</span><span>記録端末</span></div>
+        <nav aria-label="メイン" class="menu-nav">
+          {tabs.map((t) => <a href={t.href} aria-current={t.key === active ? 'page' : undefined}>{t.label}</a>)}
+        </nav>
+        <!-- ページへの移動ではなく操作なので、区切りの下に枠線のボタンとして置く -->
+        <div class="menu-sep" aria-hidden="true">COMMAND</div>
+        <button type="button" class="menu-search" data-search>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 1A5.5 5.5 0 0 1 10.9 9.8L15 13.9 13.9 15 9.8 10.9A5.5 5.5 0 1 1 6.5 1ZM6.5 3A3.5 3.5 0 1 0 6.5 10A3.5 3.5 0 1 0 6.5 3Z" fill-rule="evenodd" /></svg>
+          SEARCH
+        </button>
+        <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 10"><path d="M8 10 15 4H11V0H5V4H1Z" /></svg></span>
+      </div>
     </header>
 
     <main>
@@ -118,6 +142,8 @@ const tabs = [
           <span><kbd>↑</kbd><kbd>↓</kbd>選択</span>
           <span><kbd>Enter</kbd>開く</span>
           <span><kbd>Esc</kbd>閉じる</span>
+          <!-- タッチ端末ではキーのヒントの代わりに出す -->
+          <button type="button" class="tab search-close" data-close>CLOSE</button>
         </div>
       </div>
     </dialog>

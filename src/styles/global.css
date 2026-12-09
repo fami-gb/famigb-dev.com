@@ -9,6 +9,8 @@
   --alert: #8e3a2a;
   --on-alert: #f3eedc;
   --code-bg: #34322b;
+  /* 選択中のものの左に出るポインター。mask で使い、色は background で決める */
+  --pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 14'%3E%3Cpath fill-rule='evenodd' d='M0 7 7 1 14 7 7 13ZM4 7 7 4.5 10 7 7 9.5ZM14 6H19V8H14Z'/%3E%3Ccircle cx='23' cy='4' r='1.6'/%3E%3Ccircle cx='23' cy='10' r='1.6'/%3E%3C/svg%3E");
   --mono: 'IBM Plex Mono', monospace;
   --sans: 'Zen Kaku Gothic New', sans-serif;
 }
@@ -42,7 +44,6 @@ a:hover { color: var(--ink-deep); }
 .logo { font-size: 40px; font-weight: 300; letter-spacing: 0.3em; text-decoration: none; line-height: 1; }
 .sys { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; }
 .double-rule { height: 3px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
-.tabs { display: flex; flex-wrap: wrap; gap: 10px; padding-bottom: 8px; font-family: var(--mono); font-size: 14px; letter-spacing: 0.16em; }
 
 /* ── selectable things: tab / item ── */
 .tab, .item {
@@ -60,6 +61,117 @@ a:hover { color: var(--ink-deep); }
 .item { flex-wrap: wrap; min-height: 52px; padding-block: 8px; }
 .item .title { flex: 1 1 320px; font-size: 17px; font-weight: 500; }
 .item .meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; }
+.item .desc { display: none; }
+/* ホバーできない端末: 概要は各項目の中に出し、選択中の概要を出す欄は隠す */
+@media (hover: none) {
+  .item .desc { display: block; flex-basis: 100%; font-size: 13px; line-height: 1.7; opacity: 0.85; }
+  .desc-panel { display: none !important; }
+}
+/* 狭い画面: 印・タイトルを 1 行目に並べ、日付と概要はタイトルの下に揃える */
+@media (max-width: 640px) {
+  .item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 6px 12px; padding: 12px 16px 12px 14px; }
+  .item::before { margin-top: 0.55em; }
+  .item .title { grid-column: 2; font-size: 16px; line-height: 1.6; }
+  .item .meta, .item .desc { grid-column: 2; }
+}
+
+/* ── pointer ── */
+/* .list の項目と上部タブで共通。右端が対象の左端から 8px 離れる位置に、横にゆらゆら出す */
+.tabs .tab, .list .item { position: relative; }
+.tabs .tab::after, .list .item::after {
+  content: ''; position: absolute; top: 50%; right: calc(100% + 8px);
+  width: 26px; height: 14px; translate: 0 -50%;
+  background: var(--ink); -webkit-mask: var(--pointer) center / contain no-repeat; mask: var(--pointer) center / contain no-repeat;
+  opacity: 0; pointer-events: none; animation: bob 0.9s ease-in-out infinite alternate;
+}
+@keyframes bob { from { transform: translateX(-5px); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .tabs .tab::after, .list .item::after { animation: none; } }
+.list .item.is-sel::after { opacity: 1; }
+/* 狭い画面では左に置く余白がなく、j/k で選ぶこともないので項目のポインターは出さない */
+@media (max-width: 640px) { .list .item::after { display: none; } }
+
+/* ── tabs ── */
+/* 左のガター(padding-left)と列の間(column-gap)はポインターの置き場 */
+.tabs {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 230px));
+  gap: 14px 40px; padding: 6px 0 6px 48px;
+  font-family: var(--mono); font-size: 14px; letter-spacing: 0.16em;
+}
+.tabs::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 8px; background: linear-gradient(to right, var(--tab) 0 5px, transparent 5px 7px, var(--ink) 7px 8px); }
+.tabs .tab { padding: 0 14px 0 10px; white-space: nowrap; }
+.tabs .tab::before { display: none; }
+.tabs .ico { flex-shrink: 0; display: grid; place-items: center; width: 22px; height: 22px; background: var(--ink); color: var(--tab); }
+.tabs .ico svg { width: 16px; height: 16px; fill: currentColor; }
+.tabs .tab[aria-current='page'] { box-shadow: none; }
+.tabs .tab[aria-current='page'] .ico { background: var(--ground); color: var(--ink); }
+/* 選択中のタブの上下に引く細い線 */
+.tabs .tab[aria-current='page']::before { display: block; position: absolute; inset: -5px 0; width: auto; height: auto; background: none; border-block: 1px solid var(--ink); }
+.tabs .tab[aria-current='page']::after { opacity: 1; }
+/* マウスやキーボードで別のタブを指している間は、ポインターもそちらに移す */
+@media (hover: hover) {
+  .tabs:hover .tab::after { opacity: 0; }
+  .tabs .tab:hover::after { opacity: 1; }
+}
+.tabs:has(.tab:focus-visible) .tab::after { opacity: 0; }
+.tabs .tab:focus-visible::after { opacity: 1; }
+
+/* ── menu (狭い画面のナビゲーション) ── */
+/* 暗いパネルに項目を縦に並べ、今いるページだけ明るく反転させる */
+.menu-btn { display: none; }
+#menu { display: none; }
+@media (max-width: 640px) {
+  .tabs { display: none; }
+  .site-header .top { align-items: center; }
+  .sys { order: 3; flex-basis: 100%; }
+  .menu-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; background: var(--tab); color: var(--ink); cursor: pointer;
+  }
+  /* 三本線。開いている間は × にする */
+  .menu-btn span, .menu-btn span::before, .menu-btn span::after { display: block; width: 20px; height: 2px; background: currentColor; transition: transform 0.15s, background-color 0.15s; }
+  .menu-btn span { position: relative; }
+  .menu-btn span::before, .menu-btn span::after { content: ''; position: absolute; left: 0; }
+  .menu-btn span::before { top: -6px; }
+  .menu-btn span::after { top: 6px; }
+  body:has(#menu:popover-open) .menu-btn { background: var(--ink); color: var(--ground); }
+  body:has(#menu:popover-open) .menu-btn span { background: transparent; }
+  body:has(#menu:popover-open) .menu-btn span::before { transform: translateY(6px) rotate(45deg); }
+  body:has(#menu:popover-open) .menu-btn span::after { transform: translateY(-6px) rotate(-45deg); }
+
+  #menu:popover-open {
+    display: flex; flex-direction: column;
+    inset: auto 16px auto auto; top: var(--menu-top, 72px); width: min(240px, calc(100% - 32px));
+    margin: 0; padding: 12px 0; border: 0; background: rgb(74 71 64 / 0.94); color: var(--ground); overflow: visible;
+    font-family: var(--mono); letter-spacing: 0.16em; text-align: center;
+  }
+  #menu::backdrop { background: rgb(43 41 35 / 0.35); }
+  #menu .arrow svg { display: block; width: 16px; height: 10px; margin: 0 auto; fill: currentColor; }
+  .menu-head { display: flex; flex-direction: column; gap: 4px; margin: 10px 12px 0; padding-bottom: 12px; border-bottom: 1px solid var(--ground); font-size: 12px; }
+  .menu-head span + span { font-family: var(--sans); letter-spacing: 0.1em; }
+  .menu-nav { display: flex; flex-direction: column; }
+  .menu-nav a { display: flex; align-items: center; justify-content: center; min-height: 52px; color: var(--ground); text-decoration: none; font-size: 15px; font-weight: 500; }
+  .menu-nav a:hover, .menu-nav a:focus-visible { background: rgb(243 238 220 / 0.12); }
+  .menu-nav a[aria-current='page'] { background: #e2ddc6; color: var(--ink); }
+  .menu-nav a:focus-visible { outline-offset: -4px; }
+  /* 移動先と操作を分ける区切り。点線の間に小さな見出しを置く */
+  .menu-sep { display: flex; align-items: center; gap: 8px; margin: 10px 12px 8px; font-size: 10px; letter-spacing: 0.24em; opacity: 0.75; }
+  .menu-sep::before, .menu-sep::after { content: ''; flex: 1; border-top: 1px dashed currentColor; }
+  /* 操作のボタン。移動先の項目と違って枠線で囲み、虫眼鏡を付ける */
+  .menu-search {
+    display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; margin: 0 12px 12px;
+    border: 1px solid var(--ground); background: none; color: var(--ground);
+    font: inherit; font-size: 13px; letter-spacing: inherit; cursor: pointer;
+  }
+  .menu-search svg { width: 14px; height: 14px; fill: currentColor; }
+  .menu-search:hover, .menu-search:focus-visible { background: var(--ground); color: var(--ink); }
+}
+
+/* タブの下の目盛りと三点の模様 */
+.tab-rule {
+  height: 22px; margin-top: -4px; background: var(--ink);
+  --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 84 22'%3E%3Cpath d='M0 0H84V1H0ZM0 0H10V4H0Z'/%3E%3Ccircle cx='38' cy='12' r='1.5'/%3E%3Ccircle cx='46' cy='12' r='1.5'/%3E%3Ccircle cx='42' cy='18' r='1.5'/%3E%3C/svg%3E");
+  -webkit-mask: var(--tile) 0 0 / 84px 22px repeat-x; mask: var(--tile) 0 0 / 84px 22px repeat-x;
+}
 
 /* ── panels ── */
 .panel { border: 1px solid var(--ink); background: var(--panel); }
@@ -79,12 +191,18 @@ main { flex-grow: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 56
 .section-head h2, .section-head h1 { margin: 0; font-size: 32px; font-weight: 300; letter-spacing: 0.24em; }
 .section-head .jp { font-size: 13px; padding-bottom: 4px; }
 .section-head .rule { flex: 1 1 80px; height: 3px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); margin-bottom: 8px; }
-.section-head a { font-family: var(--mono); font-size: 13px; letter-spacing: 0.1em; min-height: 44px; display: flex; align-items: center; }
 .list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+/* セクション末尾の「一覧へ」リンク。二重線を伸ばして右端にボタンを置く */
+.more { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+.more .rule { flex: 1 1 40px; height: 3px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.more .tab { font-family: var(--mono); font-size: 13px; letter-spacing: 0.14em; }
+.more .count { font-family: var(--sans); font-size: 12px; letter-spacing: 0.08em; opacity: 0.8; }
 
 /* ── footer ── */
 .hints { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 22px; padding: 12px 32px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; }
 .hints span { display: flex; align-items: center; gap: 6px; }
+/* タッチ端末ではキー操作が使えないので、フッターのキーのヒントは出さない */
+@media (hover: none) { footer > .hints { display: none; } }
 kbd { font-family: var(--mono); border: 1px solid var(--ink); padding: 1px 6px; font-size: 12px; }
 .statusline { display: flex; flex-wrap: wrap; background: var(--ink); color: var(--ground); font-family: var(--mono); font-size: 13px; }
 .statusline > span { padding: 6px 14px; }
@@ -106,9 +224,17 @@ kbd { font-family: var(--mono); border: 1px solid var(--ink); padding: 1px 6px; 
 #search .field span { padding: 0 8px 0 2px; }
 #search input::-webkit-search-cancel-button { display: none; }
 #search input { flex-grow: 1; min-width: 0; min-height: 48px; border: 0; background: transparent; color: var(--ink); font: inherit; outline: none; }
-#search .list { padding: 10px 16px 18px; max-height: 50vh; overflow-y: auto; }
+#search .list { padding: 10px 16px 18px 48px; max-height: 50vh; overflow-y: auto; }
+@media (max-width: 640px) { #search .list { padding-left: 16px; } }
 #search .empty { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; padding: 12px; border: 1px dashed var(--ink); }
 #search .hints { border-top: 1px solid var(--ink); padding: 10px 16px; }
+.search-close { display: none; }
+/* タッチ端末: キー操作のヒントは使えないので隠し、閉じるボタンを出す */
+@media (hover: none) {
+  #search .hints > span { display: none; }
+  #search .hints { padding-block: 8px; }
+  #search .search-close { display: flex; border: 0; font-family: var(--mono); font-size: 13px; letter-spacing: 0.16em; cursor: pointer; }
+}
 mark { background: var(--alert); color: var(--on-alert); padding: 0 2px; }
 .is-sel mark { background: var(--ground); color: var(--ink); }
 

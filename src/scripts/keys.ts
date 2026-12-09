@@ -9,25 +9,27 @@ export function initKeys() {
   let cur = -1;
   const select = (n: number, scroll = true) => {
     items[cur]?.classList.remove('is-sel');
-    cur = (n + items.length) % items.length;
+    cur = cur < 0 ? 0 : (n + items.length) % items.length;
     const el = items[cur];
     el.classList.add('is-sel');
     if (scroll) el.scrollIntoView({ block: 'nearest' });
     if (desc && el.dataset.desc !== undefined) desc.textContent = el.dataset.desc || 'NO DATA ── 概要未登録';
   };
-  if (items.length) select(0, false);
+  // タッチ端末では選ぶ操作がないので、最初から選択状態にはしない(検索結果も同じ)
+  const canHover = matchMedia('(hover: hover)').matches;
+  if (items.length && canHover) select(0, false);
   items.forEach((el, n) => el.addEventListener('mouseenter', () => select(n, false)));
 
   const echo = (s: string) => ($('#echo')!.textContent = s);
 
   addEventListener('keydown', (e) => {
-    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || dialog.open || $('#lightbox[open]')) return;
+    if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey || dialog.open || $('#lightbox[open]') || menu.matches(':popover-open')) return;
     if ((e.target as HTMLElement).closest('input, textarea, select')) return;
     const nav = items.length > 0;
     switch (e.key) {
       case 'j': nav ? select(cur + 1) : scrollBy({ top: 120 }); break;
       case 'k': nav ? select(cur - 1) : scrollBy({ top: -120 }); break;
-      case 'l': if (nav) items[cur].click(); break;
+      case 'l': if (nav && cur >= 0) items[cur].click(); break;
       case 'h': if (document.body.dataset.back) location.href = document.body.dataset.back; break;
       case 'g': scrollTo({ top: 0 }); break;
       case 'G': scrollTo({ top: document.documentElement.scrollHeight }); break;
@@ -70,7 +72,7 @@ export function initKeys() {
       ...results.map((r, n) => {
         const a = document.createElement('a');
         a.href = r.url;
-        a.className = 'item' + (n === sel ? ' is-sel' : '');
+        a.className = 'item' + (n === sel && canHover ? ' is-sel' : '');
         const title = document.createElement('span');
         title.className = 'title';
         const at = q ? r.title.toLowerCase().indexOf(q) : -1;
@@ -100,6 +102,21 @@ export function initKeys() {
     links[sel].scrollIntoView({ block: 'nearest' });
   };
 
+  // ── 狭い画面のメニュー: ハンバーガーの真下に出し、開いたら今いるページの項目にフォーカスを置く
+  const menu = $('#menu')!;
+  const menuBtn = $('.menu-btn')!;
+  menu.addEventListener('beforetoggle', (e) => {
+    if ((e as ToggleEvent).newState !== 'open') return;
+    menu.style.setProperty('--menu-top', `${Math.max(8, menuBtn.getBoundingClientRect().bottom + 8)}px`);
+  });
+  menu.addEventListener('toggle', (e) => {
+    if ((e as ToggleEvent).newState === 'open') (menu.querySelector<HTMLElement>('[aria-current="page"]') ?? menu.querySelector('a'))?.focus();
+  });
+  menu.querySelector('[data-search]')!.addEventListener('click', () => {
+    menu.hidePopover();
+    openSearch();
+  });
+
   input.addEventListener('input', render);
   input.addEventListener('keydown', (e) => {
     // Ctrl-n はブラウザが新規ウィンドウに予約しているので取れない。Ctrl-j/k で代用
@@ -110,6 +127,7 @@ export function initKeys() {
     e.preventDefault();
   });
   dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
 
   // ── スクロール位置: ステータスラインの Top/Bot/NN%、目次の現在地、読了バー
   const pct = $('#pct')!;

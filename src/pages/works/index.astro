@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import UnitGrid from '../../components/UnitGrid.astro';
+import { getWorks } from '../../utils';
+
+const works = await getWorks();
+---
+
+<Base title="UNITS" description="fami-gb の制作ユニット一覧。" file="units/" active="units" back="/">
+  <section class="section" aria-labelledby="units-h">
+    <div class="section-head">
+      <h1 id="units-h">UNITS</h1>
+      <span class="jp">制作物 ── {works.length} 件</span>
+      <span class="rule"></span>
+    </div>
+    <UnitGrid works={works} />
+  </section>
+</Base>
