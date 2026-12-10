@@ -1,6 +1,7 @@
 ---
 title: Claudeの使い方をおさらいしたい
 date: 2026-12-11
+description: ClaudeとClaude Codeについてナレッジをまとめました
 tags: [Claude, 初学者, 開発, 教育]
 ---
 
