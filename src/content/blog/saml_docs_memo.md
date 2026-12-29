@@ -1,6 +1,6 @@
 ---
 title: SAMLの仕様書、どこから読めばいいの？
-date: "2026-12-29"
+date: "2026-12-30"
 description: SAML の文書の集め方を AI に聞いてみたメモです。
 tags: [saml, メモ]
 ---
